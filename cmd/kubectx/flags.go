@@ -5,6 +5,8 @@ import (
 	"io"
 	"os"
 	"strings"
+
+	"github.com/ahmetb/kubectx/internal/cmdutil"
 )
 
 // UnsupportedOp indicates an unsupported flag.
@@ -18,7 +20,7 @@ func (op UnsupportedOp) Run(_, _ io.Writer) error {
 // and decides which operation should be taken.
 func parseArgs(argv []string) Op {
 	if len(argv) == 0 {
-		if isInteractiveMode(os.Stdout) {
+		if env.IsInteractiveMode(os.Stdout) {
 			return InteractiveSwitchOp{SelfCmd: os.Args[0]}
 		}
 		return ListOp{}
@@ -26,7 +28,7 @@ func parseArgs(argv []string) Op {
 
 	if argv[0] == "-d" {
 		if len(argv) == 1 {
-			return UnsupportedOp{Err:fmt.Errorf("'-d' needs arguments")}
+			return UnsupportedOp{Err: fmt.Errorf("'-d' needs arguments")}
 		}
 		return DeleteOp{Contexts: argv[1:]}
 	}
